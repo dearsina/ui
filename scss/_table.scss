@@ -207,6 +207,19 @@
 }
 
 /**
+ * Keep wide tables inside their container. Text wraps at normal boundaries;
+ * uninterrupted identifiers can break at any character as a last resort.
+ */
+.table-wrap-content .table-header > [class*="col"],
+.table-wrap-content .table-body > [class*="col"]
+{
+  min-width    : 0;
+  overflow     : visible;
+  overflow-wrap: anywhere;
+  white-space  : normal;
+}
+
+/**
  * Sortable tables
  */
 

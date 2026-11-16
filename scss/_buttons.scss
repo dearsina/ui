@@ -228,8 +228,19 @@ form .btn i
 
 .btn-group:is(.dropdown, .dropup) > .btn:not(:last-child):not(.dropdown-toggle).btn-sm
 {
-  border-top-left-radius: 6px;
-  border-bottom-left-radius: 6px;
+  border-top-left-radius: var(--bs-btn-border-radius);
+  border-bottom-left-radius: var(--bs-btn-border-radius);
+}
+
+/**
+ * Overrides the default bootstrap behaviour of the border radius on buttons in a button group.
+ */
+.btn-group > .btn:nth-child(n+3),
+.btn-group > :not(.btn-check) + .btn,
+.btn-group > .btn-group:not(:first-child) > .btn
+{
+  border-top-right-radius: var(--bs-btn-border-radius);
+  border-bottom-right-radius: var(--bs-btn-border-radius);
 }
 
 .card:not(.card-window) .card-footer .btn-float-right .btn:first-child,
