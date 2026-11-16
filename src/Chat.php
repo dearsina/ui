@@ -10,6 +10,7 @@ final class Chat {
 	public static function generate(array $messages, array $settings = []): string
 	{
 		$assistant_label = trim((string)($settings['assistant_label'] ?? 'Assistant')) ?: 'Assistant';
+		$user_label = trim((string)($settings['user_label'] ?? 'You')) ?: 'You';
 		$empty = trim((string)($settings['empty'] ?? 'Start a conversation.')) ?: 'Start a conversation.';
 		$items = [];
 		foreach($messages as $message){
@@ -18,7 +19,9 @@ final class Chat {
 			$attachments = self::messageAttachments($message);
 			if($content === '' && !$attachments)
 				continue;
-			$label = $role === 'user' ? 'You' : $assistant_label;
+			$label = $role === 'user'
+				? (trim((string)($message['speaker'] ?? $user_label)) ?: $user_label)
+				: $assistant_label;
 			$icon = Icon::generate($role === 'user' ? 'user' : 'sparkles');
 			$items[] = '<article class="ui-chat__message ui-chat__message--' . $role . '">'
 				. '<div class="ui-chat__avatar" aria-hidden="true">' . $icon . '</div>'
@@ -44,13 +47,14 @@ final class Chat {
 	}
 
 	/** Templates let JavaScript render an optimistic turn without owning UI markup. */
-	public static function templates(string $assistant_label = 'Assistant'): string
+	public static function templates(string $assistant_label = 'Assistant', string $user_label = 'You'): string
 	{
 		$assistant_label = trim($assistant_label) ?: 'Assistant';
+		$user_label = trim($user_label) ?: 'You';
 		$user = '<article class="ui-chat__message ui-chat__message--user" data-chat-optimistic="true">'
 			. '<div class="ui-chat__avatar" aria-hidden="true">' . Icon::generate('user') . '</div>'
 			. '<div class="ui-chat__turn">'
-			. '<div class="ui-chat__speaker">You</div>'
+			. '<div class="ui-chat__speaker">' . self::escape($user_label) . '</div>'
 			. '<div class="ui-chat__content ui-chat__content--plain" data-chat-message-content></div>'
 			. '<div class="ui-chat__attachments d-none" data-chat-message-attachments></div>'
 			. '</div>'
@@ -166,20 +170,13 @@ final class Chat {
 			return '';
 		}
 
-		return Button::generate([
-			'type' => 'button',
-			'title' => '',
-			'alt' => 'Copy Agent message',
-			'icon' => 'copy',
-			'basic' => true,
-			'colour' => 'secondary',
-			'size' => 's',
-			'ladda' => false,
-			'copy' => $content,
+		return Copy::generate([
+			'text' => $content,
+			'alt' => 'Copy Analyst message',
 			'class' => [
 				'ui-chat__copy',
 			],
-		]);
+		]) ?: '';
 	}
 
 	private static function escape(string $value): string
