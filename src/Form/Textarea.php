@@ -5,6 +5,7 @@ namespace App\UI\Form;
 
 
 use App\Common\str;
+use App\UI\Button;
 
 /**
  * Class Textarea
@@ -21,6 +22,7 @@ class Textarea extends Field implements FieldInterface {
 	 */
 	public static function generateHTML (array $a) {
 		extract($a);
+		$html_before = $a['html_before'] ?? NULL;
 
 		# Label
 		$label = self::getLabel($label, $title, $name, $id, $for);
@@ -45,6 +47,22 @@ class Textarea extends Field implements FieldInterface {
 		# Class string
 		$class = str::getAttrTag("class", $class_array);
 
+		# Input group
+		$parent_id = str::getAttrTag("id", $parent_id);
+		$parent_class = str::getAttrTag(
+			"class",
+			str::getAttrArray($parent_class, "input-group", $only_parent_class)
+		);
+		$parent_style = str::getAttrTag("style", $parent_style);
+
+		# Field wrapper
+		$grand_parent_id = str::getAttrTag("id", $grand_parent_id);
+		$grand_parent_class = str::getAttrTag(
+			"class",
+			str::getAttrArray($grand_parent_class, "mb-3", $only_grand_parent_class)
+		);
+		$grand_parent_style = str::getAttrTag("style", $grand_parent_style);
+
 		# Style
 		$style = str::getAttrTag("style", $style);
 
@@ -57,6 +75,10 @@ class Textarea extends Field implements FieldInterface {
 		# Data
 		$data = self::getData($a);
 
+		# Buttons
+		$pre_button = Button::generate($pre_button);
+		$post_button = Button::generate($post_button);
+
 		# Script
 		$script = str::getScriptTag($a['script']);
 		//$a['script'] may be updated by getData
@@ -66,9 +88,11 @@ class Textarea extends Field implements FieldInterface {
 		$autocomplete = str::getAttrTag("autocomplete", $autocomplete);
 
 		return /** @lang HTML */ <<<EOF
-<div class="mb-3">
+<div{$grand_parent_id}{$grand_parent_class}{$grand_parent_style}>
 	{$label}
-	<div class="input-group">
+	{$html_before}
+	<div{$parent_id}{$parent_class}{$parent_style}>
+		{$pre_button}
 		<textarea
 			id="{$id}"
 			name="{$name}"
@@ -81,6 +105,7 @@ class Textarea extends Field implements FieldInterface {
 			{$autocomplete}
 			{$data}
 		>{$value}</textarea>
+		{$post_button}
 	</div>
 	{$desc}
 	{$script}
