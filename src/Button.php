@@ -306,6 +306,48 @@ class Button {
 	}
 
 	/**
+	 * Standard All/None pair for bulk-selection controls.
+	 *
+	 * The supplied data key receives "all" or "none" on the corresponding
+	 * button. Optional shared/all/none arrays can override the standard button
+	 * configuration without each consumer rebuilding the pair.
+	 */
+	public static function allNone(string $data_key, array $overrides = []): array
+	{
+		if(!preg_match('/^[a-z][a-z0-9-]*$/D', $data_key)){
+			throw new \InvalidArgumentException('Invalid All/None button data key.');
+		}
+
+		$shared = $overrides['shared'] ?? [];
+		$definitions = [
+			'all' => [
+				'title' => 'All',
+				'icon' => ['name' => 'check-double', 'class' => ['me-1']],
+			],
+			'none' => [
+				'title' => 'None',
+				'icon' => ['name' => 'xmark', 'class' => ['me-1']],
+			],
+		];
+		$buttons = [];
+		foreach($definitions as $action => $definition){
+			$button = array_replace_recursive([
+				'tag_type' => 'button',
+				'type' => 'button',
+				'colour' => 'grey',
+				'basic' => true,
+				'size' => 's',
+				'ladda' => false,
+			], $definition, $shared, $overrides[$action] ?? []);
+			$button['data'] ??= [];
+			$button['data'][$data_key] = $action;
+			$buttons[] = $button;
+		}
+
+		return $buttons;
+	}
+
+	/**
 	 * Flattens buttons that are in complex numerical arrays.
 	 * Prevents having to be careful when adding to the $buttons[] array.
 	 *

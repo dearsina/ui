@@ -58,10 +58,10 @@ class Badge {
 
 		if(!is_array($array_or_string)){
 			//if the only thing passed is the name of a generic button
-			if(!$a = Badge::GENERIC[$array_or_string]){
+			$a = Badge::GENERIC[$array_or_string] ?? [
 				//if a generic version is NOT found
-				$a['title'] = strtoupper($array_or_string);
-			}
+				"title" => strtoupper($array_or_string),
+			];
 		}
 
 		else if(str::isNumericArray($array_or_string)){
@@ -79,6 +79,29 @@ class Badge {
 		if(is_array($overrides)){
 			$a = array_merge_recursive($a ?:[], $overrides);
 		}
+
+		$a += [
+			"id" => NULL,
+			"approve" => NULL,
+			"icon" => NULL,
+			"style" => [],
+			"tag" => NULL,
+			"colour" => NULL,
+			"only_style" => NULL,
+			"class" => NULL,
+			"only_class" => NULL,
+			"basic" => false,
+			"bold" => false,
+			"pill" => false,
+			"right" => false,
+			"tooltip" => NULL,
+			"script" => NULL,
+			"data" => NULL,
+			"alt" => NULL,
+			"desc" => NULL,
+			"title" => NULL,
+			"count" => NULL,
+		];
 
 		# Give it an ID
 		$a['id'] = $a['id'] ?: str::id("badge");
@@ -101,7 +124,7 @@ class Badge {
 		}
 		else {
 			$tag_type = "div";
-			$style["cursor"] = $style["cursor"] ?: "default";
+			$style["cursor"] = $style["cursor"] ?? "default";
 		}
 
 		# Is there a tag override?
