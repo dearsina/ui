@@ -43,6 +43,75 @@
     justify-content: flex-end;
   }
 
+  // Source columns mapped into Mesh remain visually distinct from columns
+  // retained only for local review/filtering.
+  .ag-cell.ag-column-mesh,
+  .ag-header-cell.ag-column-mesh
+  {
+    background-color : rgba(13, 110, 253, 0.035);
+  }
+
+  .ag-column-header-label
+  {
+    display        : flex;
+    min-width      : 0;
+    flex-direction : column;
+    line-height    : 1.2;
+  }
+
+  .ag-column-header-title
+  {
+    display     : flex;
+    min-width   : 0;
+    align-items : center;
+    gap         : 0.35rem;
+  }
+
+  .ag-column-header-info
+  {
+    flex   : 0 0 auto;
+    color  : var(--bs-primary);
+    cursor : help;
+  }
+
+  .ag-column-header-subtitle
+  {
+    margin-top  : 0.2rem;
+    color       : var(--bs-primary);
+    font-size   : 0.78rem;
+    font-weight : 500;
+    white-space : normal;
+  }
+
+  .ag-cell.ag-column-actions
+  {
+    display         : flex;
+    align-items     : center;
+    justify-content : flex-end;
+    gap             : 0.5rem;
+  }
+
+  .ag-cell.ag-cell-saving
+  {
+    box-shadow : inset 0 -2px 0 rgba(13, 110, 253, 0.45);
+    opacity    : 0.72;
+  }
+
+  .ag-cell.ag-cell-saved
+  {
+    box-shadow : inset 0 -2px 0 rgba(25, 135, 84, 0.65);
+  }
+
+  .ag-cell.ag-cell-save-failed
+  {
+    box-shadow : inset 0 -2px 0 rgba(220, 53, 69, 0.75);
+  }
+
+  .ag-cell.ag-cell-invalid
+  {
+    box-shadow : inset 0 0 0 1px rgba(220, 53, 69, 0.45);
+  }
+
   //  Hide the watermark (only useful when testing without a license)
   .ag-watermark
   {

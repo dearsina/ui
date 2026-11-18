@@ -539,3 +539,11 @@ ul.dropdown-menu-list > li:last-child a:focus{
   background-color: $primary-colour !important;
   border-radius : $border-radius;
 }
+
+/**
+ * For disabled button groups
+ */
+.btn-group .disabled-wrapper .btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
