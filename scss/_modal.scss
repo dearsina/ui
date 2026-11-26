@@ -27,6 +27,30 @@
   overscroll-behavior: contain;
 }
 
+/** A resizable extracted-table modal delegates scrolling entirely to AG Grid. */
+.extracted-table-modal {
+  .modal-dialog,
+  .modal-content,
+  &__body,
+  .ag-theme-quartz {
+    min-height: 0;
+  }
+
+  &__body {
+    display: flex;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .modal-content {
+    height: 60vh;
+  }
+
+  .ag-theme-quartz {
+    flex: 1 1 auto;
+  }
+}
+
 /**
  * XXL modals
  */

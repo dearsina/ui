@@ -69,10 +69,11 @@ final class ExtractedTable
 		$grid = new AgGrid($id . '-grid');
 		$grid->setColumns($columns);
 		$grid->setRows($rows);
-		$grid->setHeight('60vh');
+		$grid->setHeight('100%');
 		$modal = new Modal([
 			'id' => $id . '-modal',
 			'size' => 'xl',
+			'parent_class' => ['extracted-table-modal'],
 			'resize' => false,
 			'dismissible' => true,
 			'draggable' => true,
@@ -82,7 +83,7 @@ final class ExtractedTable
 			],
 			'body' => [
 				'html' => $grid->getHtml(),
-				'class' => ['p-0'],
+				'class' => ['extracted-table-modal__body', 'p-0'],
 			],
 		]);
 
