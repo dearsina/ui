@@ -27,6 +27,11 @@ class PDF {
 	 */
 	static function print($url, ?int $seconds = 10, ?string $filename = NULL, ?bool $return_tmp_filename_only = NULL, ?int $rerun = 0, ?bool $silent = NULL): ?string
 	{
+        # on study trust we need to fix the URL by replacing app. with studytrust.
+        if (!str_contains($url, 'studytrust')) {
+            $url = str_replace('app.', 'studytrust.', $url);
+        }
+
 		# Get the MD5 hash from the URL
 		$md5 = md5($url);
 
