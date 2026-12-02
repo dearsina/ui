@@ -36,7 +36,7 @@ LATEX;
 		// Write LaTeX file
 		file_put_contents("{$filename}.tex", $latex);
 		# Compile LaTeX to PDF
-		str::exec("/usr/bin/pdflatex --shell-escape {$filename}.tex", $output);
+		str::exec("/usr/bin/pdflatex --shell-escape " . escapeshellarg($filename . ".tex"), $output);
 
 		# Check if PDF was created
 		if (!file_exists("{$filename}.pdf")) {
@@ -44,7 +44,7 @@ LATEX;
 		}
 
 		# Convert PDF to PNG
-		str::exec("convert -density 300 -trim {$filename}.pdf {$filename}.png", $output);
+		str::exec("convert -density 300 -trim " . escapeshellarg($filename . ".pdf") . " " . escapeshellarg($filename . ".png"), $output);
 
 		# Check if PNG was created
 		if (!file_exists("{$filename}.png")) {

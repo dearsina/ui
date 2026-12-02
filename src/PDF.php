@@ -46,18 +46,18 @@ class PDF {
 
 		# If for some reason the temporary file already exists, remove it
 		if(file_exists($tmp_filename)){
-			exec("rm {$tmp_filename}");
+			is_string($tmp_filename) && @unlink($tmp_filename);
 		}
 
 		# An easier way to structure the CLI settings
 		$settings = self::getChromeSettings($seconds, $tmp_filename);
 
 		# Execute the headless command
-		$log = shell_exec("google-chrome {$settings} '{$url}' 2>&1");
+		$log = shell_exec("google-chrome {$settings} " . escapeshellarg($url) . " 2>&1");
 		// 2>&1 means that any output is piped to the stdout (stored in the $output variable)
 
 		# Ensure the file can be accessed by all
-		shell_exec("chmod 777 {$tmp_filename} 2>&1");
+		is_string($tmp_filename) && @chmod($tmp_filename, 0777);
 
 		# Ensure the PDF was generated successfully, if not, keep trying until it is
 		if(!file_exists($tmp_filename) || (filesize($tmp_filename) < 3000) && (strpos($log, "ERROR:") !== false)){
@@ -118,7 +118,7 @@ class PDF {
 		$tmp_contents = file_get_contents($tmp_filename);
 
 		if(file_exists($tmp_filename)){
-			exec("rm {$tmp_filename}");
+			is_string($tmp_filename) && @unlink($tmp_filename);
 		}
 
 		return $tmp_contents;
