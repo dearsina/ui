@@ -139,7 +139,7 @@ class PDF {
 			# Wait till Javascript has done its job before drawing/printing
 			"run-all-compositor-stages-before-draw" => true,
 			# Set the user agent to be a hidden key, used on the recipient end to ensure this is a headless command
-			"user-agent" => $_ENV['db_password'],
+			"user-agent" => $_ENV['headless_chrome_ua'] ?? "", # IR-20261202: never the DB password
 			# Wait n milliseconds before printing (gives script time to load JS)
 			"virtual-time-budget" => $seconds * 1000,
 			# Print the page to PDF (and give filename)
