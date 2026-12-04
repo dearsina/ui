@@ -9,6 +9,11 @@ use App\Common\PrintRun\PrintRun;
 use App\Common\str;
 
 class PDF {
+	# Limits so one bad page can't tie up the server
+	private const MAX_ATTEMPTS = 3;          // was effectively 1000
+	private const CHROME_TIMEOUT_SECONDS = 180; // hard stop for a single Chrome run
+	private const CHROME_JS_HEAP_MB = 1024;   // cap the page's JavaScript heap
+
 	/**
 	 * "Prints" a webpage as PDF using a headless Google Chrome instance.
 	 * Saves the PDF as a temporary file and returns either the file contents
@@ -26,6 +31,26 @@ class PDF {
 	 * @link https://developers.google.com/web/updates/2017/04/headless-chrome
 	 */
 	static function print($url, ?int $seconds = 10, ?string $filename = NULL, ?bool $return_tmp_filename_only = NULL, ?int $rerun = 0, ?bool $silent = NULL): ?string
+	{
+		# Release the PHP session lock while printing (so the user's
+		# other requests aren't blocked), then reopen it so the rest of the request is unchanged
+		$reopen_session = session_status() === PHP_SESSION_ACTIVE;
+		if($reopen_session){
+			session_write_close();
+		}
+
+		try {
+			return self::printWithoutSessionLock($url, $seconds, $filename, $return_tmp_filename_only, $rerun, $silent);
+		}
+		finally {
+			if($reopen_session && session_status() !== PHP_SESSION_ACTIVE){
+				@session_start();
+			}
+		}
+	}
+
+	# The original print() body; reruns call this directly
+	private static function printWithoutSessionLock($url, ?int $seconds = 10, ?string $filename = NULL, ?bool $return_tmp_filename_only = NULL, ?int $rerun = 0, ?bool $silent = NULL): ?string
 	{
 		# Get the MD5 hash from the URL
 		$md5 = md5($url);
@@ -48,8 +73,12 @@ class PDF {
 		$settings = self::getChromeSettings($seconds, $tmp_filename);
 
 		# Execute the headless command
-		$log = shell_exec("google-chrome {$settings} '{$url}' 2>&1");
+		# Hard time limit on Chrome, and capture its exit code
+		$log = (string)shell_exec("timeout -k 5 " . self::CHROME_TIMEOUT_SECONDS . " google-chrome {$settings} '{$url}' 2>&1; echo \"[chrome-exit:\$?]\"");
 		// 2>&1 means that any output is piped to the stdout (stored in the $output variable)
+		$chrome_exit = preg_match('/\[chrome-exit:(\d+)\]/', $log, $exit_match) ? (int)$exit_match[1] : 0;
+		// 124 = timed out, 137 = killed (timeout -k or out of memory): retrying won't help
+		$chrome_killed = in_array($chrome_exit, [124, 137], true);
 
 		# Ensure the file can be accessed by all
 		shell_exec("chmod 777 {$tmp_filename} 2>&1");
@@ -65,13 +94,18 @@ class PDF {
 			# Increase the seconds given to load the page
 			$seconds++;
 
-			if($rerun < 1000){
+			if($rerun < self::MAX_ATTEMPTS && !$chrome_killed){
 				$dt = \DateTime::createFromFormat('U.u', microtime(true));
 				file_put_contents($_ENV['tmp_dir'] . "pdf.log", "RUN{$rerun} {$md5} " . $dt->format("H:i:s.u") . " " . str::stopTimer() . PHP_EOL . $log . PHP_EOL, FILE_APPEND);
 				// Should only be used for testing purposes
 
 				# Run it again
-				return self::print($url, $seconds, $filename, $return_tmp_filename_only, $rerun);
+				return self::printWithoutSessionLock($url, $seconds, $filename, $return_tmp_filename_only, $rerun, $silent);
+			}
+
+			# Record why we gave up
+			if($chrome_killed){
+				$log = "Chrome was stopped (exit {$chrome_exit}): it hit the " . self::CHROME_TIMEOUT_SECONDS . "s time limit or ran out of memory. " . $log;
 			}
 
 			# Stop this print run
@@ -150,6 +184,9 @@ class PDF {
 			"log-level" => "3",
 			# Give Chrome privileges
 			"no-sandbox" => true,
+
+			# Cap the page's JavaScript heap so a runaway script can't eat the server's memory
+			"js-flags" => "--max-old-space-size=" . self::CHROME_JS_HEAP_MB,
 
 			# Attempts to fix the ERROR:command_buffer_proxy_impl.cc(128)] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer. issue
 			"disable-blink-features" => "AutomationControlled",
