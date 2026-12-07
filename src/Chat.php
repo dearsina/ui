@@ -90,21 +90,25 @@ final class Chat {
 	/** Collapsed evidence attached to a particular message, outside the model's Markdown. */
 	public static function context(array $context, string $title = 'Information shared with the agent', string $note = '', ?string $id = NULL): string
 	{
+		$values = self::contextValues($context);
+		if($values === '' && $note === '') return '';
 		return '<div class="ui-chat__context">' . Accordion::generate([
 			'id' => $id, 'header' => self::escape($title), 'show' => false,
-			'body' => ['html' => ($note !== '' ? '<p class="small text-muted">' . self::escape($note) . '</p>' : '') . self::contextValues($context)],
+			'body' => ['html' => ($note !== '' ? '<p class="small text-muted">' . self::escape($note) . '</p>' : '') . $values],
 		]) . '</div>';
 	}
 
 	private static function contextValues(array $values): string
 	{
-		$html = '<dl class="ui-chat__context-data">';
+		$html = '';
 		foreach($values as $key => $value){
 			$label = is_int($key) ? (string)($key + 1) : ucfirst(str_replace('_', ' ', $key));
 			if(is_array($value)){
-				$display = $value ? self::contextValues($value) : '<span class="text-muted">None</span>';
+				$display = self::contextValues($value);
+				if($display === '') continue;
 			}
 			else {
+				if($value === NULL || (is_string($value) && trim($value) === '')) continue;
 				$text = is_bool($value) ? ($value ? 'true' : 'false') : (string)$value;
 				$display = self::escape($text);
 				if(filter_var($text, FILTER_VALIDATE_URL) && in_array(strtolower((string)parse_url($text, PHP_URL_SCHEME)), ['https', 'http'], true)){
@@ -113,7 +117,7 @@ final class Chat {
 			}
 			$html .= '<div><dt>' . self::escape($label) . '</dt><dd>' . $display . '</dd></div>';
 		}
-		return $html . '</dl>';
+		return $html === '' ? '' : '<dl class="ui-chat__context-data">' . $html . '</dl>';
 	}
 
 	/** Templates let JavaScript render an optimistic turn without owning UI markup. */
