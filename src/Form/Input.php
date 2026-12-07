@@ -51,11 +51,21 @@ class Input extends Field {
 		$placeholder = str::getAttrTag("placeholder", self::getPlaceholder($placeholder, $name));
 
 		# Floating label
+		$floating_control_open = NULL;
+		$floating_control_close = NULL;
 		if(self::useFloatingLabel($a, $type, $label)){
 			$floating_label = $label;
 			$label = NULL;
 			$default_parent_class = "input-group-floating";
 			$placeholder = " placeholder=\" \"";
+
+			# Keep addons in the input group and position the label within the control.
+			if($pre || $post || $pre_button || $post_button){
+				$default_parent_class = ["input-group", "input-group-floating"];
+				$floating_control_open = '<div class="input-group-floating-control">';
+				$floating_control_close = "{$floating_label}</div>";
+				$floating_label = NULL;
+			}
 		}
 
 		# Non-floating label
@@ -144,6 +154,7 @@ class Input extends Field {
 		{$icon}
 		{$pre_button}
 		{$pre}
+		{$floating_control_open}
 	<input
 		id="{$id}"
 		type="{$type}"
@@ -163,6 +174,7 @@ class Input extends Field {
 		{$capture}
 		{$data}
 	/>
+		{$floating_control_close}
 		{$icon_suffix}
 		{$button}	
 		{$post_button}
