@@ -178,8 +178,7 @@ li > .dropend > .dropdown-toggle
  */
 a.navbar-level1-logo > object
 {
-  position : relative;
-  z-index  : -1;
+  pointer-events : none;
 }
 
 /**

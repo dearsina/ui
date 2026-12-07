@@ -594,7 +594,7 @@ EOF;
 		$style_array = str::getAttrArray($meta['style'], NULL, $meta['only_style']);
 		$style = str::getAttrTag("style", $style_array);
 
-		return "<div{$class}{$style}>{$html}</html>";
+		return "<div{$class}{$style}>{$html}</div>";
 	}
 
 	/**
