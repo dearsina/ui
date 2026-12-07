@@ -1347,6 +1347,24 @@ a.masonry-grid-tile-inner:hover
   }
 }
 
+#doc-request-prompt-chat {
+  .modal-body {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--bs-modal-padding);
+  }
+
+  #doc-request-prompt-chat-history {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+
+  .ui-chat {
+    flex: 1 0 auto;
+  }
+}
+
 .dr-lab-upload-history {
   > .dr-lab-upload-history__item {
     display: grid;
@@ -1355,10 +1373,34 @@ a.masonry-grid-tile-inner:hover
     gap: 0.75rem;
 
     > .dr-lab-upload-history__link {
+      display: grid;
+      grid-template-columns: 3.25rem minmax(0, 1fr);
+      column-gap: .65rem;
       grid-column: 1;
       grid-row: 1;
       min-width: 0;
       width: auto;
+
+      &:hover,
+      &:focus {
+        color: inherit;
+        background-color: transparent;
+        text-decoration: none;
+      }
+    }
+
+    &:not(.active):hover {
+      background-color: var(--bs-list-group-action-hover-bg);
+    }
+
+    &.active:hover {
+      background-color: darken(map-get($theme-colors, "primary"), 10%);
+    }
+
+    &.active > .btn-float-right > .btn:not(:hover):not(:focus-visible) {
+      background-color: transparent;
+      color: inherit;
+      border-color: currentColor;
     }
 
     > .btn-float-right {
@@ -1374,9 +1416,16 @@ a.masonry-grid-tile-inner:hover
       }
     }
 
-    > [data-history-editor] {
-      grid-column: 1 / -1;
+    > .drop-float-right {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: start;
     }
+
+    &.active > .drop-float-right > .dropdown-toggle {
+      color: inherit;
+    }
+
   }
 
   &__title-row,
@@ -1395,5 +1444,271 @@ a.masonry-grid-tile-inner:hover
 
   &__description {
     overflow-wrap: anywhere;
+  }
+
+  &__thumbnail,
+  &__placeholder {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 3.25rem;
+    height: 4.25rem;
+    border-radius: .25rem;
+  }
+
+  &__thumbnail {
+    object-fit: contain;
+    opacity: 0;
+
+    &.is-ready { opacity: 1; }
+    &.is-ready + .dr-lab-upload-history__placeholder { display: none; }
+  }
+
+  &__placeholder {
+    display: grid;
+    place-items: center;
+    background: rgba($gray-500, .1);
+  }
+
+  &__title-row { grid-column: 2; grid-row: 1; }
+  &__body { grid-column: 2; grid-row: 2; }
+  &__summary { overflow-wrap: anywhere; }
+}
+
+// Field editor rows reserve space for the drag handle and action buttons.
+.dr-type-fields {
+  > .table-header,
+  > .table-body {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: .75rem;
+
+    > [class*="col"] {
+      width: auto;
+      min-width: 0;
+      max-width: none;
+    }
+
+    > :last-child {
+      text-align: right;
+    }
+  }
+
+  > .table-body {
+    padding-block: .75rem;
+
+    > .sortable-handlebars {
+      align-self: center;
+    }
+
+    > :last-child > .btn-float-right {
+      display: flex;
+      justify-content: flex-end;
+      gap: .5rem;
+      float: none;
+
+      > .btn {
+        float: none;
+        margin: 0;
+      }
+    }
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  &__name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__description {
+    display: block;
+    margin-top: .25rem;
+    overflow-wrap: anywhere;
+  }
+
+  &--examples {
+    > .table-header,
+    > .table-body {
+      grid-template-columns: 2.5rem minmax(0, 1.5fr) minmax(10rem, 1fr);
+
+      > :last-child {
+        text-align: left;
+      }
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .dr-type-fields {
+    > .table-header {
+      display: none;
+    }
+
+    > .table-body {
+      grid-template-columns: 1.5rem minmax(0, 1fr);
+      row-gap: .5rem;
+
+      > :last-child {
+        grid-column: 2;
+      }
+    }
+  }
+}
+
+// Persisted, user-adjustable columns in the document-request lab.
+.doc-request-lab-grid {
+  &.no-gutters {
+    display: flex;
+  }
+
+  > .ui-responsive-grid__item {
+    flex-shrink: 0;
+  }
+
+  > .gutter {
+    flex: 0 0 auto;
+  }
+}
+
+// Submission files use the same native tab layout as model results.
+#doc-request-lab-preview-card {
+  .dr-file-tabs {
+    flex-wrap: wrap;
+    margin-bottom: 0;
+
+    .nav-link { max-width: 15rem; }
+    .nav-title {
+      display: inline-block;
+      max-width: 11rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+  }
+}
+
+// Results use the shared tabs while keeping model names readable in narrow lab columns.
+#doc-request-lab-results-card {
+  .dr-client-rejection .list-group-item {
+    p:last-child,
+    ul:last-child,
+    ol:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .dr-model-tabs {
+    flex-wrap: wrap;
+    margin-bottom: 0;
+
+    .nav-link { white-space: normal; }
+  }
+
+}
+
+@media (max-width: 991.98px) {
+  .doc-request-lab-grid.no-gutters {
+    display: grid;
+    row-gap: 1rem;
+
+    > .ui-responsive-grid__item {
+      width: 100% !important;
+    }
+
+    > .gutter {
+      display: none;
+    }
+  }
+}
+
+// Universal-field catalogue manager.
+#doc-request-universal-fields {
+  .modal-body {
+    overflow: hidden;
+  }
+
+  .universal-field-manager {
+    height: calc(100vh - 13.5rem);
+    min-height: 20rem;
+
+    &__categories {
+      border-right: 1px solid var(--bs-border-color, #dee2e6);
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    &__fields {
+      height: 100%;
+      overflow-y: auto;
+      padding-right: .5rem;
+    }
+  }
+}
+
+.universal-field-category-list {
+  padding-right: .25rem;
+}
+
+.universal-field-category {
+  + .universal-field-category {
+    margin-top: .5rem;
+  }
+
+  &__label {
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  &__icon {
+    align-items: center;
+    border-radius: .5rem;
+    color: #fff;
+    display: inline-flex;
+    flex: 0 0 2.25rem;
+    height: 2.25rem;
+    justify-content: center;
+    width: 2.25rem;
+
+    &.bg-warning {
+      color: #212529;
+    }
+  }
+
+  > .drop-float-right > button {
+    margin: 0;
+  }
+}
+
+@media (max-width: 991.98px) {
+  #doc-request-universal-fields {
+    .modal-body {
+      overflow-y: auto;
+    }
+
+    .universal-field-manager {
+      height: auto;
+      min-height: 0;
+
+      &__categories {
+        border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+        border-right: 0;
+        height: auto;
+        max-height: 20rem;
+        padding-bottom: 1rem;
+      }
+
+      &__fields {
+        height: auto;
+        overflow: visible;
+        padding-right: 0;
+      }
+    }
   }
 }

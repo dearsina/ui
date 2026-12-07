@@ -59,6 +59,16 @@
     min-width: 0;
   }
 
+  &__actions
+  {
+    display            : flex;
+    flex-shrink        : 0;
+    align-self         : flex-start;
+    align-items        : center;
+    gap                : .35rem;
+    margin-inline-start: auto;
+  }
+
   &__footer
   {
     padding          : 0.5rem 0.75rem;

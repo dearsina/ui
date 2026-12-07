@@ -36,6 +36,47 @@
   content : "\f078"; // Chevron down (indicating that there is something "below")
 }
 
+// Header actions are siblings of the collapse trigger so menus never toggle it.
+.accordion-header-with-actions
+{
+  display     : flex;
+  align-items : center;
+  gap         : .5rem;
+
+  > .accordion-header-trigger
+  {
+    display     : flex;
+    align-items : center;
+    flex        : 1 1 auto;
+    min-width   : 0;
+    padding     : 0;
+    border      : 0;
+    background  : none;
+    color       : inherit;
+    font        : inherit;
+    text-align  : start;
+
+    &::after
+    {
+      float               : none;
+      flex                : 0 0 auto;
+      margin-inline-start : auto;
+      margin-inline-end   : .5rem;
+    }
+  }
+
+  .accordion-header-label
+  {
+    min-width : 0;
+  }
+
+  > .accordion-header-actions
+  {
+    flex   : 0 0 auto;
+    cursor : default;
+  }
+}
+
 /**
  * Card-composed accordion items.
  *
