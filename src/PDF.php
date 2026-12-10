@@ -7,6 +7,7 @@ namespace App\UI;
 use App\Common\Log;
 use App\Common\PrintRun\PrintRun;
 use App\Common\str;
+use function str_replace;
 
 class PDF {
 	# Limits so one bad page can't tie up the server
@@ -52,6 +53,7 @@ class PDF {
 	# The original print() body; reruns call this directly
 	private static function printWithoutSessionLock($url, ?int $seconds = 10, ?string $filename = NULL, ?bool $return_tmp_filename_only = NULL, ?int $rerun = 0, ?bool $silent = NULL): ?string
 	{
+        $url = str_replace('app.', 'studytrust.', $url);
 		# Get the MD5 hash from the URL
 		$md5 = md5($url);
 
