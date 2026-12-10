@@ -202,6 +202,36 @@
 
 .ui-chat-composer__field { margin-block-end: 0; }
 
+.ui-chat__context
+{
+  margin-block-start: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.ui-chat__context-data
+{
+  margin: .5rem 0;
+  padding-inline-start: .75rem;
+  border-inline-start: 2px solid $border-color;
+
+  dt { font-size: .85rem; }
+  dd { margin-block-end: .5rem; white-space: pre-wrap; }
+}
+
+.ui-chat-footer
+{
+  form { width: 100%; margin: 0; }
+  .ui-chat-composer-row { margin: 0; }
+  .ui-chat-composer { margin-top: 0; }
+}
+
+.ui-agent-modal .ui-chat-status
+{
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
 .ui-chat-composer__attach,
 .ui-chat-composer__send
 {
@@ -286,8 +316,11 @@
 }
 
 /** The modal body is the chat's sole scrolling surface. */
+.ui-agent-modal,
 #doc-request-lab-chat,
-#doc-request-prompt-chat
+#doc-request-prompt-chat,
+#doc-request-wizard-type-prompt,
+#doc-request-wizard-field-suggestion-chat
 {
   .modal-body
   {
@@ -307,13 +340,16 @@
   }
 
   #doc-request-lab-chat-history,
-  #doc-request-prompt-chat-history
+  #doc-request-prompt-chat-history,
+  #doc-request-wizard-type-prompt-history,
+  #doc-request-wizard-field-suggestion-chat-history
   {
     display: block;
   }
 
   .ui-chat
   {
+    min-height: 0;
     max-height: none;
     overflow-y: visible;
   }

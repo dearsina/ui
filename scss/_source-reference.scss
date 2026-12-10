@@ -1,0 +1,46 @@
+.ui-source-reference
+{
+  display       : inline-block;
+  vertical-align: super;
+  font-size     : .75em;
+  line-height   : 1;
+  white-space   : nowrap;
+
+  &__trigger
+  {
+    padding        : .1em;
+    color          : $text-muted;
+    text-decoration: none;
+  }
+
+  &__content
+  {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  &__url
+  {
+    display: block;
+    margin-top: .4rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ui-source-reference-popover
+{
+  --bs-popover-max-width: min(26rem, calc(100vw - 2rem));
+  max-width: min(26rem, calc(100vw - 2rem));
+
+  .popover-body
+  {
+    max-height: min(60vh, 28rem);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media print
+{
+  .ui-source-reference__trigger::after { content: ' ' attr(href); font-size: .8em; white-space: normal; }
+}

@@ -117,14 +117,12 @@
   padding: 0.7rem;
   background: $header-footer-bg;
   border-radius: var(--bs-modal-border-radius);
-  height: 100%;
-  // Part of Tabs 2.0
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .modal-tabs > .row {
-  //height: calc(100% - 45px);
-  height: calc(100% - 60px);
-  // Part of Tabs 2.0
+  height: 100%;
 }
 
 .modal-tab .modal-footer {
@@ -238,9 +236,8 @@
 }
 
 .modal-tab .modal-footer > .container {
-  margin-top: 12px;
-  margin-bottom: -12px;
-  margin-right: -27px;
+  margin: 0;
+  max-width: none;
 }
 
 /**

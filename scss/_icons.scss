@@ -11,7 +11,7 @@
   box-shadow: rgb(0 0 0 / 40%) 0px 1px 2.5px -1px;
 }
 
-.select2-container:not(.text-rtl) i.fa-light
+.select2-container:not(.text-rtl) *:not(.align-items-center) > i.fa-light
 {
   margin-right: 0.5rem;
 }

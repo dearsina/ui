@@ -7,13 +7,53 @@ namespace App\UI;
  * reading layout. Message Markdown is rendered in Parsedown safe mode.
  */
 final class Chat {
+	/** Standard one-line, auto-growing agent composer, with optional file attachments. */
+	public static function composer(string $id, array $settings = []): array
+	{
+		$attachments = (bool)($settings['attachments'] ?? false);
+		$input_id = $settings['attachment_input_id'] ?? $id . '-attachments';
+		$list_id = $settings['attachment_list_id'] ?? $id . '-attachment-list';
+		$disabled = (bool)($settings['disabled'] ?? false);
+		unset($settings['attachments'], $settings['attachment_input_id'], $settings['attachment_list_id']);
+		$field = [
+			'id' => $id, 'name' => 'message', 'type' => 'textarea', 'rows' => 1,
+			'label' => ['title' => 'Message', 'class' => ['visually-hidden']],
+			'placeholder' => 'Message the agent...',
+			'parent_class' => ['ui-chat-composer'],
+			'grand_parent_class' => ['ui-chat-composer__field'], 'only_grand_parent_class' => true,
+			'row_class' => ['ui-chat-composer-row'],
+			'post_button' => self::sendButton($disabled),
+			'data' => ['auto-grow' => true, 'chat-message' => true, 'submit-on-enter' => true],
+			'validation' => false, 'autocomplete' => 'off', 'disabled' => $disabled,
+		];
+		if($attachments){
+			$field['html_before'] = self::attachmentControls($input_id, $list_id);
+			$field['pre_button'] = self::attachButton($disabled);
+		}
+		return array_replace_recursive($field, $settings);
+	}
+
+	public static function sendButton(bool $disabled = false): array
+	{
+		return ['type' => 'submit', 'title' => '', 'alt' => 'Send message', 'icon' => 'paper-plane',
+			'colour' => 'primary', 'size' => 's', 'ladda' => false, 'disabled' => $disabled,
+			'class' => ['ui-chat-composer__send']];
+	}
+
+	public static function attachButton(bool $disabled = false): array
+	{
+		return ['type' => 'button', 'title' => '', 'alt' => 'Attach files', 'icon' => 'paperclip',
+			'basic' => true, 'size' => 's', 'ladda' => false, 'disabled' => $disabled,
+			'class' => ['ui-chat-composer__attach'], 'data' => ['chat-attachment-trigger' => true]];
+	}
+
 	public static function generate(array $messages, array $settings = []): string
 	{
 		$assistant_label = trim((string)($settings['assistant_label'] ?? 'Assistant')) ?: 'Assistant';
 		$user_label = trim((string)($settings['user_label'] ?? 'You')) ?: 'You';
 		$empty = trim((string)($settings['empty'] ?? 'Start a conversation.')) ?: 'Start a conversation.';
 		$items = [];
-		foreach($messages as $message){
+		foreach($messages as $index => $message){
 			$role = ($message['role'] ?? '') === 'user' ? 'user' : 'assistant';
 			$content = trim((string)($message['content'] ?? ''));
 			$attachments = self::messageAttachments($message);
@@ -28,6 +68,7 @@ final class Chat {
 				. '<div class="ui-chat__turn">'
 				. '<div class="ui-chat__speaker">' . self::escape($label) . '</div>'
 				. ($content !== '' ? '<div class="ui-chat__content">' . self::markdown($content) . '</div>' : '')
+				. (!empty($message['context']) && is_array($message['context']) ? self::context($message['context'], $message['context_title'] ?? 'Information shared with the agent', $message['context_note'] ?? '', ($settings['id'] ?? 'ui-chat') . '-context-' . $index) : '')
 				. self::attachmentList($attachments)
 				. '</div>'
 				. ($role === 'assistant' ? self::copyButton($content) : '')
@@ -44,6 +85,39 @@ final class Chat {
 		return '<section class="ui-chat" role="log" aria-live="polite" data-scroll-to-end="true">'
 			. implode('', $items)
 			. '</section>';
+	}
+
+	/** Collapsed evidence attached to a particular message, outside the model's Markdown. */
+	public static function context(array $context, string $title = 'Information shared with the agent', string $note = '', ?string $id = NULL): string
+	{
+		$values = self::contextValues($context);
+		if($values === '' && $note === '') return '';
+		return '<div class="ui-chat__context">' . Accordion::generate([
+			'id' => $id, 'header' => self::escape($title), 'show' => false,
+			'body' => ['html' => ($note !== '' ? '<p class="small text-muted">' . self::escape($note) . '</p>' : '') . $values],
+		]) . '</div>';
+	}
+
+	private static function contextValues(array $values): string
+	{
+		$html = '';
+		foreach($values as $key => $value){
+			$label = is_int($key) ? (string)($key + 1) : ucfirst(str_replace('_', ' ', $key));
+			if(is_array($value)){
+				$display = self::contextValues($value);
+				if($display === '') continue;
+			}
+			else {
+				if($value === NULL || (is_string($value) && trim($value) === '')) continue;
+				$text = is_bool($value) ? ($value ? 'true' : 'false') : (string)$value;
+				$display = self::escape($text);
+				if(filter_var($text, FILTER_VALIDATE_URL) && in_array(strtolower((string)parse_url($text, PHP_URL_SCHEME)), ['https', 'http'], true)){
+					$display = '<a href="' . self::escape($text) . '" target="_blank" rel="noopener noreferrer">' . $display . '</a>';
+				}
+			}
+			$html .= '<div><dt>' . self::escape($label) . '</dt><dd>' . $display . '</dd></div>';
+		}
+		return $html === '' ? '' : '<dl class="ui-chat__context-data">' . $html . '</dl>';
 	}
 
 	/** Templates let JavaScript render an optimistic turn without owning UI markup. */
@@ -172,6 +246,7 @@ final class Chat {
 
 		return Copy::generate([
 			'text' => $content,
+			'id' => NULL, 'secret' => false, 'only_class' => false, 'style' => [], 'tag' => 'span',
 			'alt' => 'Copy Analyst message',
 			'class' => [
 				'ui-chat__copy',
@@ -186,7 +261,16 @@ final class Chat {
 
 	private static function markdown(string $value): string
 	{
-		$parsedown = new \Parsedown();
+		$parsedown = new class extends \Parsedown {
+			protected function element(array $Element)
+			{
+				if(($Element['name'] ?? '') === 'a'){
+					$Element['attributes']['target'] = '_blank';
+					$Element['attributes']['rel'] = 'noopener noreferrer';
+				}
+				return parent::element($Element);
+			}
+		};
 		$parsedown->setSafeMode(true);
 		$html = $parsedown->text($value);
 		return str_replace('<table>', '<table class="table">', $html);
