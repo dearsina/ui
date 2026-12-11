@@ -49,6 +49,8 @@ class Panel
 	 *   other settings supported by Icon.
 	 * - `footer`: Optional footer content accepting the same content types as the
 	 *   body. An empty footer is omitted completely.
+	 * - `button`: Optional Button definition or list of definitions, displayed at
+	 *   the end of the panel header.
 	 * - `stretch` (`bool`): Makes the panel fill the available block-size of its
 	 *   parent or grid cell. This is useful when sibling panels should have equal
 	 *   heights without a service-specific height class. Defaults to FALSE.
@@ -149,6 +151,7 @@ class Panel
 		$heading_tag = self::normaliseHeadingTag((string)($title_definition['tag'] ?? $title_definition['heading_tag'] ?? "h3"));
 		$icon_html = self::renderIcon($settings['icon'] ?? NULL);
 		$body_html = self::renderContent($body);
+		$actions_html = !empty($settings['button']) ? '<div class="ui-panel__actions ms-auto">' . Button::generate($settings['button']) . '</div>' : '';
 		$footer_html = "";
 
 		if($footer !== ""){
@@ -164,6 +167,7 @@ class Panel
     <header{$header_attributes}>
         {$icon_html}
 		<{$heading_tag}{$title_attributes}>{$title_content}</{$heading_tag}>
+		{$actions_html}
     </header>
     <div{$body_attributes}>{$body_html}</div>
     {$footer_html}
