@@ -105,6 +105,25 @@ form
   position : relative;
 }
 
+.input-group-floating-control
+{
+  position      : relative;
+  flex          : 1 1 auto;
+  width         : 1%;
+  min-width     : 0;
+  border-radius : $input-border-radius;
+}
+
+.input-group-floating-control > .form-control
+{
+  border-radius : inherit;
+}
+
+.input-group-floating-control:focus-within
+{
+  z-index : 5;
+}
+
 .grid-stack-item .input-group-floating
 {
   margin-right : 1.5rem;
@@ -232,6 +251,15 @@ label > i.fa-fw:first-of-type
   height        : auto !important; // Set to auto to accommodate for custom HTML options
 }
 
+.select2-container--default .select2-selection--single
+{
+  display         : flex;
+  flex-direction  : row-reverse;
+  flex-wrap       : nowrap;
+  justify-content : space-between;
+  align-items     : center;
+}
+
 /**
  * For when the select2js dropdown is in a radio or checkbox.
  */
@@ -251,6 +279,8 @@ label > i.fa-fw:first-of-type
 .select2-selection .select2-selection__rendered
 {
   border-radius : 0 !important;
+
+  width         : 100%;
 }
 
 .select2-selection .select2-selection__arrow
@@ -264,9 +294,10 @@ label > i.fa-fw:first-of-type
   color        : #888888 !important;
   margin-right : 25px !important;
   font-size    : x-large !important;
-  height       : 10px !important;
+  //height       : 10px !important;
   line-height  : 1.2;
-  font-size    : x-large !important;
+
+  margin-top   : -8px;
 
   &:hover
   {
@@ -285,28 +316,31 @@ label > i.fa-fw:first-of-type
  */
 .select2-container .select2-selection--multiple .select2-selection__clear
 {
-  margin: 0 10px 0 0 !important;
+  margin : 0 10px 0 0 !important;
 }
+
 .select2-container .select2-search--inline .select2-search__field
 {
-  font-family: unset;
-  line-height: 1;
+  font-family : unset;
+  line-height : 1;
 }
+
 .select2-container--default .select2-selection--multiple .select2-selection__choice__display
 {
-  padding: 0px 0px 0px 9px;
-  margin: 0px 5px 0px 0px;
-  max-width: 30vh;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  float: left;
-  display: flex;
-  align-items: center;
+  padding       : 0px 0px 0px 9px;
+  margin        : 0px 5px 0px 0px;
+  max-width     : 30vh;
+  overflow      : hidden;
+  text-overflow : ellipsis;
+  white-space   : nowrap;
+  float         : left;
+  display       : flex;
+  align-items   : center;
 }
+
 .select2-container--default .select2-selection--multiple .select2-selection__choice__display .tooltip-trigger
 {
-  padding: 0px 0px 0px 14px !important;
+  padding : 0px 0px 0px 14px !important;
 }
 
 
@@ -315,17 +349,18 @@ label > i.fa-fw:first-of-type
  */
 .select2-container--default .select2-selection--multiple .select2-selection__choice__remove
 {
-  padding-left: 4px;
-  padding-right: 4px;
-  width: 22px;
+  padding-left  : 4px;
+  padding-right : 4px;
+  width         : 22px;
 }
+
 /**
  * On hover
  */
 .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover
 {
-  color: red;
-  background: var(--bs-error-bg-subtle);
+  color      : red;
+  background : var(--bs-error-bg-subtle);
 }
 
 /**
@@ -860,14 +895,16 @@ textarea.monospace
 {
   //min-width: 5vw;
   max-width     : 15vw;
-  margin-right  : 2px;
+  margin-right  : 4px;
   border        : 0.1px solid #cccccc;
-  padding       : 0 2px;
+  padding       : 2px 4px;
   border-radius : 4px;
   overflow      : hidden;
   text-overflow : ellipsis;
   font-size     : 10px;
   text-align    : center;
+  line-height   : normal;
+  cursor        : default;
 }
 
 .tokenized-workflow
@@ -1001,5 +1038,5 @@ textarea.monospace
  */
 .input-group > .dropdown:last-child
 {
-  margin-left: 0 !important;
+  margin-left : 0 !important;
 }
