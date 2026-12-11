@@ -6,6 +6,7 @@ namespace App\UI;
 
 use App\Common\Log;
 use App\Common\PrintRun\PrintRun;
+use App\Common\SQL\Factory;
 use App\Common\str;
 
 class PDF {
@@ -13,6 +14,8 @@ class PDF {
 	private const MAX_ATTEMPTS = 3;          // was effectively 1000
 	private const CHROME_TIMEOUT_SECONDS = 180; // hard stop for a single Chrome run
 	private const CHROME_JS_HEAP_MB = 1024;   // cap the page's JavaScript heap
+	private const BREAKER_FAILURES = 3;       // a document that failed this many times...
+	private const BREAKER_WINDOW_MINUTES = 60; // ...within this window is refused straight away
 
 	/**
 	 * "Prints" a webpage as PDF using a headless Google Chrome instance.
@@ -32,6 +35,22 @@ class PDF {
 	 */
 	static function print($url, ?int $seconds = 10, ?string $filename = NULL, ?bool $return_tmp_filename_only = NULL, ?int $rerun = 0, ?bool $silent = NULL): ?string
 	{
+		# Circuit breaker: a document that keeps failing (usually a page that makes Chrome run out
+		# of memory) is refused straight away, so repeated clicks can't keep loading the server
+		if(self::keepsFailing(md5($url))){
+			Log::getInstance()->error([
+				"log" => false,
+				"title" => "PDF generation failed",
+				"message" => "This document can't be printed right now because it keeps failing. Please try again later, or contact support if it is urgent.",
+			]);
+			Log::getInstance()->error([
+				"display" => false,
+				"title" => "PDF refused: keeps failing",
+				"message" => "This document failed to print " . self::BREAKER_FAILURES . " or more times in the last " . self::BREAKER_WINDOW_MINUTES . " minutes, so it was not attempted again: <code>{$url}</code>",
+			]);
+			return NULL;
+		}
+
 		# Release the PHP session lock while printing (so the user's
 		# other requests aren't blocked), then reopen it so the rest of the request is unchanged
 		$reopen_session = session_status() === PHP_SESSION_ACTIVE;
@@ -108,8 +127,9 @@ class PDF {
 				$log = "Chrome was stopped (exit {$chrome_exit}): it hit the " . self::CHROME_TIMEOUT_SECONDS . "s time limit or ran out of memory. " . $log;
 			}
 
-			# Stop this print run
-			PrintRun::stop($md5, $rerun);
+			# Stop this print run. A failed run is always recorded with reruns >= MAX_ATTEMPTS
+			# (also when Chrome was killed early), which is what keepsFailing() counts
+			PrintRun::stop($md5, max($rerun, self::MAX_ATTEMPTS));
 
 			# Error to the user
 			Log::getInstance()->error([
@@ -151,6 +171,33 @@ class PDF {
 		}
 
 		return $tmp_contents;
+	}
+
+	/**
+	 * Has this document (the MD5 of its URL) failed to print BREAKER_FAILURES or more
+	 * times in the last BREAKER_WINDOW_MINUTES, in any session?
+	 * Failed runs are the ones stopped with reruns >= MAX_ATTEMPTS; successful runs stop below that.
+	 *
+	 * @param string $md5
+	 *
+	 * @return bool
+	 * @throws \Exception
+	 */
+	private static function keepsFailing(string $md5): bool
+	{
+		$since = (new \DateTime("-" . self::BREAKER_WINDOW_MINUTES . " minutes"))->format("Y-m-d H:i:s");
+
+		$failed = Factory::getInstance()->select([
+			"table" => "print_run",
+			"where" => [
+				"md5" => $md5,
+				["created", ">=", $since],
+				["reruns", ">=", self::MAX_ATTEMPTS],
+			],
+			"limit" => self::BREAKER_FAILURES,
+		]);
+
+		return is_array($failed) && count($failed) >= self::BREAKER_FAILURES;
 	}
 
 	/**
