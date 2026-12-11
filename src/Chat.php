@@ -54,6 +54,11 @@ final class Chat {
 		$empty = trim((string)($settings['empty'] ?? 'Start a conversation.')) ?: 'Start a conversation.';
 		$items = [];
 		foreach($messages as $index => $message){
+            if(($message['role'] ?? '') === 'context_change'){
+                $items[] = '<div class="ui-chat__context-change alert alert-warning small rounded-0 border-start-0 border-end-0 mb-0 px-3 py-2" role="note">'
+                    . self::escape((string)($message['content'] ?? '')) . '</div>';
+                continue;
+            }
 			$role = ($message['role'] ?? '') === 'user' ? 'user' : 'assistant';
 			$content = trim((string)($message['content'] ?? ''));
 			$attachments = self::messageAttachments($message);
@@ -244,10 +249,16 @@ final class Chat {
 			return '';
 		}
 
-		return Copy::generate([
-			'text' => $content,
-			'id' => NULL, 'secret' => false, 'only_class' => false, 'style' => [], 'tag' => 'span',
-			'alt' => 'Copy Analyst message',
+		return Button::generate([
+            'tag_type' => 'button',
+			'type' => 'button',
+			'title' => '',
+			'icon' => 'copy',
+			'copy' => $content,
+			'alt' => 'Copy response',
+			'basic' => true,
+			'size' => 's',
+			'ladda' => false,
 			'class' => [
 				'ui-chat__copy',
 			],

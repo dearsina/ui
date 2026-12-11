@@ -3,6 +3,7 @@
 namespace App\UI;
 
 use App\Common\str;
+use App\Common\Country\Country;
 use App\UI\AgGrid\AgGrid;
 use App\UI\Modal\Modal;
 
@@ -14,18 +15,15 @@ final class ExtractedTable
 		$button = Button::generate([
 			'title' => 'View table',
 			'icon' => 'table',
-			'type' => 'button',
-			'tag_type' => 'button',
 			'size' => 's',
 			'basic' => true,
 			'colour' => 'primary',
 			'ladda' => false,
-			'data' => [
-				'extracted-table' => true,
-				'extracted-table-rel-table' => $rel_table,
-				'extracted-table-rel-id' => $rel_id,
-				'extracted-table-action' => $action,
-				'extracted-table-vars' => $vars,
+			'hash' => [
+				'rel_table' => $rel_table,
+				'rel_id' => $rel_id,
+				'action' => $action,
+				'vars' => $vars,
 			],
 		]);
 
@@ -33,7 +31,7 @@ final class ExtractedTable
 			. '<span class="small text-muted">' . $row_count . ' ' . ($row_count === 1 ? 'row' : 'rows') . '</span></div>';
 	}
 
-	public static function modal(array $field, array $spec): string
+	public static function modal(array $field, array $spec, bool $include_copy = false): string
 	{
 		$columns = [];
 		$rows = [];
@@ -48,7 +46,12 @@ final class ExtractedTable
 				'min_width' => 140,
 				'flex' => 1,
 			];
-			if($data_type === 'decimal') $grid_column['settings'] = ['decimals' => 2];
+			if($data_type === 'decimal') $grid_column['settings'] = [
+				'decimals' => 2,
+			];
+			if($data_type === 'country') $grid_column['settings'] = [
+				'country_names' => Country::getAllCountries(),
+			];
 			$columns[] = $grid_column;
 		}
 		foreach(is_array($field['value'] ?? NULL) ? $field['value'] : [] as $source_row){
@@ -79,30 +82,35 @@ final class ExtractedTable
 					'extracted-table-export' => $format,
 					'extracted-table-grid' => $grid->getId(),
 					'extracted-table-file-name' => (string)($field['title'] ?? $spec['title'] ?? 'Extracted table'),
+					'extracted-table-dropdown' => $id . '-download-dropdown',
 				],
 			],
 			['csv', 'excel'],
 			['CSV', 'Excel'],
 			['file-csv', 'file-excel']
 		);
-		$download = Button::generate([
+		$buttons = [];
+		if($include_copy) $buttons[] = [
+			'title' => 'Copy',
+			'icon' => 'copy',
+			'copy' => htmlspecialchars(json_encode($rows, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+			'basic' => true,
+			'colour' => 'primary',
+			'ladda' => false,
+		];
+		$buttons[] = [
+			'id' => $id . '-download',
 			'title' => 'Download',
 			'icon' => 'download',
 			'type' => 'button',
-			'tag_type' => 'button',
+			// The shared dropdown supplies the real button around this label.
+			'tag_type' => 'span',
 			'colour' => 'primary',
 			'ladda' => false,
-			'class' => ['dropdown-toggle'],
-			'data' => [
-				'bs-toggle' => 'dropdown',
-				'bs-auto-close' => 'outside',
-			],
-		]);
-		$download = '<div class="dropup">' . $download . Dropdown::generateUl([
+			'direction' => 'up',
 			'children' => $download_options,
-		]) . '</div>';
-		$footer = '<div class="d-flex align-items-center justify-content-end gap-2">'
-			. $download . Button::generate('close_md') . '</div>';
+		];
+		$buttons[] = 'close_md';
 		$modal = new Modal([
 			'id' => $id . '-modal',
 			'size' => 'xl',
@@ -119,8 +127,7 @@ final class ExtractedTable
 				'class' => ['extracted-table-modal__body', 'p-0'],
 			],
 			'footer' => [
-				'html' => $footer,
-				'row_class' => ['col'],
+				'button' => $buttons,
 			],
 		]);
 

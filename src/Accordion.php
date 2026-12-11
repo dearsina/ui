@@ -35,6 +35,8 @@ class Accordion {
 	 * The `header` can also define `ignore_class` as a string
 	 * or array of class names that should not trigger the accordion
 	 * when clicked.
+	 * An optional `header.actions` uses Button::get settings for independent
+	 * actions to the right of the chevron. Clicking these does not toggle the body.
 	 *
 	 * <code>
 	 * Accordion::generate([
@@ -261,6 +263,20 @@ class Accordion {
 		$alt = str::getAttrTag("title", $alt);
 		$collapse_attrs = self::getCollapseAttrs($data_target_id, $aria_expanded, $ignore_selector);
 		$script = $ignore_selector ? self::getIgnoreClassScript($header_id, $data_target_id) : NULL;
+		if(!empty($a['actions']) && !$hash){
+			$actions = $button . Button::get($a['actions']);
+			$wrapper_class = str::getAttrTag('class', str::getAttrArray($a['class'] ?? NULL, 'accordion-header-with-actions'));
+			$trigger_class = str::getAttrTag('class', ['accordion-header-trigger', 'collapse-toggle', self::$show ? 'show' : 'collapsed']);
+			return <<<EOF
+<div{$wrapper_class}{$style}>
+	<button type="button"{$id}{$trigger_class}{$alt}{$collapse_attrs}>
+		<span class="accordion-header-label">{$icon}{$title}{$badge}</span>
+	</button>
+	<div class="accordion-header-actions">{$actions}</div>
+</div>
+{$script}
+EOF;
+		}
 
 		# Handle headers that are also links
 		if($hash){
