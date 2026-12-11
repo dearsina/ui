@@ -9,6 +9,22 @@
  */
 @media print
 {
+  // Keep report surfaces white on paper, including the soft card behind panels.
+  .ui-panel,
+  .data-point:not(.data-point--inline),
+  .card-variant-soft > .card-body,
+  .accordion-card > .collapse > .card-body,
+  .accordion-card > .collapsing > .card-body
+  {
+    background: $white !important;
+  }
+
+  .ui-panel__icon,
+  .data-point__leading-icon
+  {
+    background: transparent !important;
+  }
+
   .ui-print-layout--dense
   {
     width    : 100%;
