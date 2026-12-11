@@ -150,7 +150,7 @@
     opacity       : 0;
     visibility    : hidden;
     border        : 0;
-    color         : $gray-500;
+    color         : $gray-500 !important;
     background    : transparent;
     cursor        : pointer;
     transition    : opacity .15s ease, visibility .15s ease, color .15s ease;
@@ -176,8 +176,23 @@
     visibility: visible;
   }
 
-  &__copy:hover,
-  &__copy:focus { color: $black; }
+  .ui-chat &__message &__copy:hover,
+  .ui-chat &__message &__copy:focus,
+  .ui-chat &__message &__copy:active
+  {
+    color: $black !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+// A floating Window owns scrolling; nested chat transcripts grow with their content.
+.card-window .ui-chat
+{
+  min-height: 0;
+  max-height: none;
+  overflow-y: visible;
 }
 
 .ui-chat-composer

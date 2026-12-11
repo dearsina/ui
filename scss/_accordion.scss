@@ -80,8 +80,8 @@
 /**
  * Card-composed accordion items.
  *
- * Accordion::generate() can wrap a header/body pair with the reusable `card`
- * and `accordion-card` classes. The collapse wrapper remains transparent so
+ * AccordionCard composes the reusable `card` and `accordion-card` classes.
+ * The collapse wrapper remains transparent so
  * the card header, body, and optional footer read as one continuous surface.
  */
 .accordion-card
@@ -96,12 +96,22 @@
   width       : 100%;
 }
 
-.accordion-card > .card-header.collapse-toggle::after
+.accordion-card > .card-header.collapse-toggle::after,
+.accordion-card > .accordion-header-with-actions > .accordion-header-trigger::after
 {
   float                : none;
   flex                  : 0 0 auto;
-  margin-inline-start   : auto;
+  margin-inline-start   : .75rem;
   margin-inline-end     : .75rem;
+}
+
+.accordion-card__title
+{
+  display     : inline-flex;
+  flex        : 1 1 auto;
+  align-items : center;
+  gap         : .5rem;
+  min-width   : 0;
 }
 
 .accordion-card > .card-header .card-title
@@ -110,7 +120,7 @@
   flex        : 1 1 auto;
   align-items : center;
   min-width   : 0;
-  gap         : .5rem;
+  gap         : 0;
 }
 
 .accordion-card > .card-header .card-title > i:first-child
@@ -140,6 +150,20 @@
 .accordion-card > .collapse > .card-body
 {
   background : $page-bg;
+}
+
+.accordion-card > .collapse:last-child,
+.accordion-card > .collapsing:last-child
+{
+  border-bottom-left-radius  : var(--bs-card-inner-border-radius);
+  border-bottom-right-radius : var(--bs-card-inner-border-radius);
+}
+
+.accordion-card > .collapse > .card-body:last-child,
+.accordion-card > .collapsing > .card-body:last-child
+{
+  border-bottom-left-radius  : var(--bs-card-inner-border-radius);
+  border-bottom-right-radius : var(--bs-card-inner-border-radius);
 }
 
 .accordion > .accordion-card:last-child

@@ -54,6 +54,9 @@
   }
 }
 
+/**
+ * I have no idea what this was for, why give the second badge a margin top?
+ */
 .badge + .badge {
-  margin-top: 0.25rem
+  //margin-top: 0.25rem
 }
