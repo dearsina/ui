@@ -66,7 +66,7 @@ class PDF {
 
 		# If for some reason the temporary file already exists, remove it
 		if(file_exists($tmp_filename)){
-			exec("rm {$tmp_filename}");
+			is_string($tmp_filename) && @unlink($tmp_filename);
 		}
 
 		# An easier way to structure the CLI settings
@@ -74,14 +74,14 @@ class PDF {
 
 		# Execute the headless command
 		# Hard time limit on Chrome, and capture its exit code
-		$log = (string)shell_exec("timeout -k 5 " . self::CHROME_TIMEOUT_SECONDS . " google-chrome {$settings} '{$url}' 2>&1; echo \"[chrome-exit:\$?]\"");
+		$log = (string)shell_exec("timeout -k 5 " . self::CHROME_TIMEOUT_SECONDS . " google-chrome {$settings} " . escapeshellarg($url) . " 2>&1; echo \"[chrome-exit:\$?]\"");
 		// 2>&1 means that any output is piped to the stdout (stored in the $output variable)
 		$chrome_exit = preg_match('/\[chrome-exit:(\d+)\]/', $log, $exit_match) ? (int)$exit_match[1] : 0;
 		// 124 = timed out, 137 = killed (timeout -k or out of memory): retrying won't help
 		$chrome_killed = in_array($chrome_exit, [124, 137], true);
 
 		# Ensure the file can be accessed by all
-		shell_exec("chmod 777 {$tmp_filename} 2>&1");
+		is_string($tmp_filename) && @chmod($tmp_filename, 0777);
 
 		# Ensure the PDF was generated successfully, if not, keep trying until it is
 		if(!file_exists($tmp_filename) || (filesize($tmp_filename) < 3000) && (strpos($log, "ERROR:") !== false)){
@@ -147,7 +147,7 @@ class PDF {
 		$tmp_contents = file_get_contents($tmp_filename);
 
 		if(file_exists($tmp_filename)){
-			exec("rm {$tmp_filename}");
+			is_string($tmp_filename) && @unlink($tmp_filename);
 		}
 
 		return $tmp_contents;
