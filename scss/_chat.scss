@@ -431,12 +431,21 @@
   .ui-agent-tabs__nav
   {
     flex: 0 0 auto;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
+    flex-wrap: wrap;
+    overflow: visible;
 
-    .nav-item { flex: 0 0 auto; }
-    .nav-link { white-space: nowrap; }
+    .nav-item
+    {
+      flex: 0 0 auto;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .nav-link
+    {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   .ui-agent-tabs__content
@@ -457,6 +466,8 @@
   {
     display: flex;
     flex-direction: column;
+    // Match the outer tab frame, including the first pane's normally square corner.
+    border-radius: var(--bs-card-border-radius);
   }
 
   .ui-agent-tabs__content > .tab-pane > .body
@@ -466,12 +477,26 @@
     overflow-x: auto;
     overflow-y: auto;
     overscroll-behavior: contain;
+    border-radius: var(--bs-card-inner-border-radius);
+  }
+
+  .ui-agent-tabs__content > .tab-pane > .body:not(:last-child)
+  {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
   }
 
   .ui-agent-tabs__content > .tab-pane > .card-footer,
   .ui-agent-tabs__content > .tab-pane > .footer
   {
     flex: 0 0 auto;
+    border-radius: 0 0 var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius);
+  }
+
+  // Chat grows with its contents here; clipping only keeps message backgrounds inside its border.
+  .ui-chat
+  {
+    overflow: hidden;
   }
 }
 
