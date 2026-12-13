@@ -403,6 +403,11 @@
     flex: 0 0 auto;
   }
 
+  &:has(.ui-agent-tabs) .modal-footer
+  {
+    border-top: 0;
+  }
+
   .modal-body.ui-agent-body
   {
     min-height: 0;
@@ -430,21 +435,38 @@
 
   .ui-agent-tabs__nav
   {
+    position: relative;
+    z-index: 1;
     flex: 0 0 auto;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     overflow: visible;
+    // Paint the active tab over the pane's top border, as one continuous surface.
+    margin-bottom: calc(-1 * var(--bs-nav-tabs-border-width));
 
     .nav-item
     {
-      flex: 0 0 auto;
-      max-width: 100%;
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: fit-content;
       overflow: visible;
+      margin-bottom: 0;
     }
 
     .nav-link
     {
-      white-space: normal;
-      overflow-wrap: anywhere;
+      min-width: 0;
+      max-width: 100%;
+      padding-inline: min(var(--bs-nav-link-padding-x), 10%);
+      white-space: nowrap;
+      overflow-wrap: normal;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0;
+    }
+
+    .nav-link.active
+    {
+      border-bottom-color: var(--bs-nav-tabs-link-active-bg);
     }
   }
 
@@ -453,6 +475,8 @@
     flex: 1 1 0;
     min-height: 0;
     overflow: hidden;
+    border-radius: var(--bs-card-border-radius) var(--bs-card-border-radius) 0 0;
+    box-shadow: none;
   }
 
   .ui-agent-tabs__content > .tab-pane
@@ -462,12 +486,24 @@
     overflow: hidden;
   }
 
+  .ui-agent-tabs__content:has(> .tab-pane:first-child.active)
+  {
+    border-top-left-radius: 0;
+  }
+
   .ui-agent-tabs__content > .tab-pane.active
   {
     display: flex;
     flex-direction: column;
-    // Match the outer tab frame, including the first pane's normally square corner.
-    border-radius: var(--bs-card-border-radius);
+    border-bottom: 0;
+    border-radius: var(--bs-card-border-radius) var(--bs-card-border-radius) 0 0;
+  }
+
+  .ui-agent-tabs__content > .tab-pane:first-child.active
+  {
+    border-top-left-radius: 0;
+
+    > .body { border-top-left-radius: 0; }
   }
 
   .ui-agent-tabs__content > .tab-pane > .body
@@ -477,7 +513,7 @@
     overflow-x: auto;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-radius: var(--bs-card-inner-border-radius);
+    border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0;
   }
 
   .ui-agent-tabs__content > .tab-pane > .body:not(:last-child)
