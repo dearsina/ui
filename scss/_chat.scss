@@ -460,7 +460,7 @@
       white-space: nowrap;
       overflow-wrap: normal;
       overflow: hidden;
-      text-overflow: ellipsis;
+      text-overflow: clip;
       margin-bottom: 0;
     }
 
