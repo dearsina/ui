@@ -386,6 +386,95 @@
   }
 }
 
+/** Agent tabs keep navigation and the composer outside the scrolling pane body. */
+.ui-agent-shell
+{
+  .modal-content
+  {
+    height: 80vh;
+    min-height: 0;
+    max-height: calc(100dvh - 2 * var(--bs-modal-margin));
+    overflow: hidden;
+  }
+
+  .modal-header,
+  .modal-footer
+  {
+    flex: 0 0 auto;
+  }
+
+  .modal-body.ui-agent-body
+  {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .modal-body.ui-agent-body:has(.ui-agent-tabs)
+  {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .ui-agent-panel,
+  .ui-agent-tabs
+  {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ui-agent-tabs__nav
+  {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    .nav-item { flex: 0 0 auto; }
+    .nav-link { white-space: nowrap; }
+  }
+
+  .ui-agent-tabs__content
+  {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ui-agent-tabs__content > .tab-pane
+  {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ui-agent-tabs__content > .tab-pane.active
+  {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ui-agent-tabs__content > .tab-pane > .body
+  {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .ui-agent-tabs__content > .tab-pane > .card-footer,
+  .ui-agent-tabs__content > .tab-pane > .footer
+  {
+    flex: 0 0 auto;
+  }
+}
+
 /**
  * The Window body is the Cedar Rose analysis' sole scrolling surface. Its
  * native Card footer holds the composer and therefore remains visible.
