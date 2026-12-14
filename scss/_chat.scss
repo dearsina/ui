@@ -386,6 +386,156 @@
   }
 }
 
+/** Agent tabs keep navigation and the composer outside the scrolling pane body. */
+.ui-agent-shell
+{
+  .modal-content
+  {
+    height: 80vh;
+    min-height: 0;
+    max-height: calc(100dvh - 2 * var(--bs-modal-margin));
+    overflow: hidden;
+  }
+
+  .modal-header,
+  .modal-footer
+  {
+    flex: 0 0 auto;
+  }
+
+  &:has(.ui-agent-tabs) .modal-footer
+  {
+    border-top: 0;
+  }
+
+  .modal-body.ui-agent-body
+  {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .modal-body.ui-agent-body:has(.ui-agent-tabs)
+  {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .ui-agent-panel,
+  .ui-agent-tabs
+  {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ui-agent-tabs__nav
+  {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    overflow: visible;
+    // Paint the active tab over the pane's top border, as one continuous surface.
+    margin-bottom: calc(-1 * var(--bs-nav-tabs-border-width));
+
+    .nav-item
+    {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: fit-content;
+      overflow: visible;
+      margin-bottom: 0;
+    }
+
+    .nav-link
+    {
+      min-width: 0;
+      max-width: 100%;
+      padding-inline: var(--bs-nav-link-padding-x);
+      white-space: nowrap;
+      overflow-wrap: normal;
+      overflow: hidden;
+      text-overflow: clip;
+      margin-bottom: 0;
+    }
+
+    .nav-link.active
+    {
+      border-bottom-color: var(--bs-nav-tabs-link-active-bg);
+    }
+  }
+
+  .ui-agent-tabs__content
+  {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--bs-card-border-radius) var(--bs-card-border-radius) 0 0;
+    box-shadow: none;
+  }
+
+  .ui-agent-tabs__content > .tab-pane
+  {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ui-agent-tabs__content:has(> .tab-pane:first-child.active)
+  {
+    border-top-left-radius: 0;
+  }
+
+  .ui-agent-tabs__content > .tab-pane.active
+  {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 0;
+    border-radius: var(--bs-card-border-radius) var(--bs-card-border-radius) 0 0;
+  }
+
+  .ui-agent-tabs__content > .tab-pane:first-child.active
+  {
+    border-top-left-radius: 0;
+
+    > .body { border-top-left-radius: 0; }
+  }
+
+  .ui-agent-tabs__content > .tab-pane > .body
+  {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0;
+  }
+
+  .ui-agent-tabs__content > .tab-pane > .body:not(:last-child)
+  {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .ui-agent-tabs__content > .tab-pane > .card-footer,
+  .ui-agent-tabs__content > .tab-pane > .footer
+  {
+    flex: 0 0 auto;
+    border-radius: 0 0 var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius);
+  }
+
+  // Chat grows with its contents here; clipping only keeps message backgrounds inside its border.
+  .ui-chat
+  {
+    overflow: hidden;
+  }
+}
+
 /**
  * The Window body is the Cedar Rose analysis' sole scrolling surface. Its
  * native Card footer holds the composer and therefore remains visible.
