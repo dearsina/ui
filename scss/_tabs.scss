@@ -144,7 +144,7 @@
 // Tabs without their own footer do not need to reserve space for footer buttons.
 .modal-tab .tab-pane.active:not(:has(> .footer, > .card-footer))
 {
-  height: 100%;
+  height: calc(100% - 44px);
 }
 
 .modal-tab .modal-body > form
