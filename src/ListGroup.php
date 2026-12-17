@@ -31,7 +31,7 @@ use App\Common\str;
  *   ListGroup places these in its standard right-aligned button container.
  * - `active`, `disabled`, `colour`, `icon`, `image`, `badge`.
  * - `checkbox`: a structured checkbox rendered before the item content.
- * - `icon_wrapper`, `content_wrapper`: optional attribute arrays used to wrap
+ * - `icon_wrapper`, `content_wrapper`, `button_wrapper`: optional attribute arrays used to wrap
  *   those regions without requiring hand-built item HTML.
  * - `button_position`: `start` (the historical default) or `end`.
  * - `data`, `class`, `style`, `id`: attributes on the item itself.
@@ -215,6 +215,7 @@ class ListGroup {
 			"img" => NULL, "image" => NULL, "icon" => NULL, "badge" => NULL,
 			"left_badge" => NULL, "button" => NULL, "buttons" => NULL,
 			"checkbox" => NULL, "icon_wrapper" => NULL, "content_wrapper" => NULL,
+			"button_wrapper" => NULL,
 			"button_position" => "start",
 			"class" => NULL, "only_class" => NULL, "style" => NULL, "alt" => "",
 			"draggable" => false, "data" => NULL, "ondragstart" => NULL, "orderable" => NULL,
@@ -303,7 +304,7 @@ class ListGroup {
 		}
 
 		# Button(s)
-		$button = Button::get($item);
+		$button = self::wrap(Button::get($item), $item['button_wrapper']);
 		$leading_button = $item['button_position'] === 'end' ? NULL : $button;
 		$trailing_button = $item['button_position'] === 'end' ? $button : NULL;
 

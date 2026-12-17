@@ -147,6 +147,14 @@
   height: calc(100% - 44px);
 }
 
+/** Preserve a bounded starting height when modal events clear inline dimensions. */
+.modal-tab.modal-tab-scroll > .modal-content
+{
+  height: 80vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .modal-tab .modal-body > form
 {
   height : auto;

@@ -67,7 +67,7 @@ final class Chat {
 			$label = $role === 'user'
 				? (trim((string)($message['speaker'] ?? $user_label)) ?: $user_label)
 				: $assistant_label;
-			$icon = Icon::generate($role === 'user' ? 'user' : 'sparkles');
+			$icon = $role === 'user' ? Icon::generate('user') : self::assistantAvatar($settings);
 			$items[] = '<article class="ui-chat__message ui-chat__message--' . $role . '">'
 				. '<div class="ui-chat__avatar" aria-hidden="true">' . $icon . '</div>'
 				. '<div class="ui-chat__turn">'
@@ -126,7 +126,7 @@ final class Chat {
 	}
 
 	/** Templates let JavaScript render an optimistic turn without owning UI markup. */
-	public static function templates(string $assistant_label = 'Assistant', string $user_label = 'You'): string
+	public static function templates(string $assistant_label = 'Assistant', string $user_label = 'You', array $settings = []): string
 	{
 		$assistant_label = trim($assistant_label) ?: 'Assistant';
 		$user_label = trim($user_label) ?: 'You';
@@ -139,7 +139,7 @@ final class Chat {
 			. '</div>'
 			. '</article>';
 		$assistant = '<article class="ui-chat__message ui-chat__message--assistant ui-chat__message--typing" data-chat-optimistic="true">'
-			. '<div class="ui-chat__avatar" aria-hidden="true">' . Icon::generate('sparkles') . '</div>'
+			. '<div class="ui-chat__avatar" aria-hidden="true">' . self::assistantAvatar($settings) . '</div>'
 			. '<div class="ui-chat__turn">'
 			. '<div class="ui-chat__speaker">' . self::escape($assistant_label) . '</div>'
 			. '<div class="ui-chat__content">'
@@ -181,6 +181,23 @@ final class Chat {
 			. '<template data-chat-template="assistant">' . $assistant . '</template>'
 			. '<template data-chat-template="attachment">' . $attachment . '</template>'
 			. '<template data-chat-template="selected-attachment">' . $selected_attachment . '</template>';
+	}
+
+	/** Render the same bounded raster avatar in retained turns and the typing template. */
+	private static function assistantAvatar(array $settings): string
+	{
+		$photo = $settings['assistant_photo'] ?? '';
+		if(is_string($photo) && strlen($photo) <= 350000
+			&& preg_match('/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/D', $photo)){
+			return '<img src="' . self::escape($photo) . '" alt="" class="ui-chat__avatar-image rounded-circle"'
+				. ' style="width:100%;height:100%;object-fit:cover;display:block">';
+		}
+		if(array_key_exists('assistant_photo', $settings)){
+			$name = trim((string)($settings['assistant_label'] ?? 'Assistant')) ?: 'Assistant';
+			preg_match('/^\X/u', $name, $initial);
+			return '<span class="ui-chat__avatar-initial">' . self::escape($initial[0] ?? 'A') . '</span>';
+		}
+		return Icon::generate('sparkles');
 	}
 
 	public static function attachmentControls(string $input_id, string $list_id): string
