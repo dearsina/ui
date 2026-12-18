@@ -302,53 +302,69 @@ class Form {
 	 */
 	public static function decryptVars(&$vars): bool
 	{
-		# Ensure there are vars to be decrypted
-		if(!$vars['meta_public_key'] || !$vars['meta_encrypt']){
-			//If there is nothing to be decrypted
+		# Plain forms have no encryption metadata.
+		if(!isset($vars['meta_public_key']) && !isset($vars['meta_encrypt'])){
 			return true;
 		}
 
-		# Ensure the key is valid
-		if(!$_SESSION['pgp'][$vars['meta_public_key']]){
-			// If the key is not valid (it's because the page needs refreshing)
-
-			# Request a page reload
-			$hash = Hash::getInstance();
-			$hash->set("reload");
-
-			Log::getInstance()->warning([
-				"title" => "Timed out form",
-				"message" => "There was an issue with the encrypted form you just submitted.
-				This is most probably due to the form being open for too long.
-				The page will now refresh, please try again. Apologies for the inconvenience.",
-			]);
-
-			return false;
+		$public_key = $vars['meta_public_key'] ?? NULL;
+		$encrypted_fields = $vars['meta_encrypt'] ?? NULL;
+		if(!is_string($public_key) || !is_string($encrypted_fields)){
+			return self::requestFormRefresh();
 		}
 
-		# For each variable, decrypt and save the value
-		foreach(json_decode($vars['meta_encrypt'], true) as $key){
+		$keypair = $_SESSION['pgp'][$public_key] ?? NULL;
+		$encrypted_fields = json_decode($encrypted_fields, true);
+		if(!is_string($keypair) || !is_array($encrypted_fields)
+			|| !$encrypted_fields || !array_is_list($encrypted_fields)){
+			return self::requestFormRefresh();
+		}
+
+		# Only replace submitted values after every encrypted field has been verified.
+		$decrypted = [];
+		foreach($encrypted_fields as $key){
+			if(!is_string($key) || !isset($vars[$key]) || !is_string($vars[$key])){
+				return self::requestFormRefresh();
+			}
+
 			try {
-				$vars[$key] = sodium_crypto_box_seal_open(sodium_hex2bin($vars[$key]), $_SESSION['pgp'][$vars['meta_public_key']]);
+				$value = sodium_crypto_box_seal_open(sodium_hex2bin($vars[$key]), $keypair);
 			}
 			catch(\SodiumException $e) {
-				// If the key is not valid (it's because the page needs refreshing)
-
-				# Request a page reload
-				$hash = Hash::getInstance();
-				$hash->set("reload");
-
-				Log::getInstance()->warning([
-					"title" => "Timed out form",
-					"message" => "There was an issue with the encrypted form you just submitted.
-					This is most probably due to the form being open for too long.
-					The page will now refresh, please try again. Apologies for the inconvenience.",
-				]);
-
-				return false;
+				return self::requestFormRefresh();
 			}
+
+			# Authentication failures return false rather than throwing an exception.
+			if($value === false){
+				return self::requestFormRefresh();
+			}
+			$decrypted[$key] = $value;
+		}
+
+		foreach($decrypted as $key => $value){
+			$vars[$key] = $value;
 		}
 		return true;
+	}
+
+	/**
+	 * Stop an unusable encrypted submission and request a fresh form and session key.
+	 *
+	 * @return bool Always false so callers stop processing the submitted values.
+	 */
+	private static function requestFormRefresh(): bool
+	{
+		$hash = Hash::getInstance();
+		$hash->set("reload");
+		$hash->silent(false);
+
+		Log::getInstance()->warning([
+			"title" => "Form needs refreshing",
+			"message" => "This form could not be decrypted. Its session or encryption data may have changed.
+			The page will now refresh. Please try again.",
+		]);
+
+		return false;
 	}
 
 	/**

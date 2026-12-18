@@ -90,6 +90,7 @@
  */
 @import "style";
 @import "client-conversation";
+@import "subscription-permissions";
 
 /**
  * Styles related to Drawflow.js.
@@ -98,3 +99,8 @@
  * override the default settings.
  */
 @import "drawflow";
+
+/**
+ * PDF template authoring and processing.
+ */
+@import "doc-template";

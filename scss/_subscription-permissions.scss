@@ -1,0 +1,193 @@
+/* The existing responsive grid and panels provide the global permission layout. */
+.permission-global-panels {
+    margin-bottom: 1rem;
+}
+
+.permission-global-panels .ui-panel {
+    height: 100%;
+}
+
+.permission-global-panel > .ui-panel__footer {
+    margin-top: .9rem;
+    padding: .75rem 0 0;
+    border-top: 1px solid rgba(102, 112, 133, .16);
+    color: var(--bs-secondary-color, #6c757d);
+    font-size: .8rem;
+    line-height: 1.45;
+}
+
+.permission-global-panels .permission-checkbox-field + .permission-checkbox-field {
+    margin-top: .75rem;
+}
+
+.permission-global-panels .field-label small {
+    display: block;
+    font-weight: normal;
+    white-space: normal;
+    margin-top: .25rem;
+}
+
+.permission-control[hidden] {
+    display: none !important;
+}
+
+.permission-workflow-panels {
+    --permission-slot-width: 2.75rem;
+    /* Four control slots and three 3px gaps. */
+    --permission-domain-width: calc(4 * var(--permission-slot-width) + 9px);
+    --permission-domain-gap: 3rem;
+}
+
+.permission-panel-scroll {
+    position: relative;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+}
+
+.permission-scope-panel {
+    min-width: 42rem;
+    margin-bottom: 0;
+}
+
+.permission-scope-panel > .card-header,
+.permission-scope-panel > .card-body {
+    padding: 10px 20px 10px 15px;
+}
+
+.permission-scope-panel > .card-header > .container-fluid > .row,
+.permission-scope-panel > .card-footer > .container-fluid > .row {
+    margin: 0;
+}
+
+.permission-scope-panel > .card-header .card-title,
+.permission-scope-panel > .card-footer .card-title {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.permission-scope-panel > .card-footer {
+    padding: .75rem 1rem;
+    color: var(--bs-secondary-color, #6c757d);
+    font-size: .8rem;
+    line-height: 1.45;
+}
+
+.permission-matrix-row {
+    display: grid;
+    grid-template-columns: minmax(13rem, 1fr) var(--permission-domain-width) var(--permission-domain-width);
+    column-gap: var(--permission-domain-gap);
+    align-items: center;
+    min-width: 0;
+}
+
+.permission-workflow-row + .permission-workflow-row {
+    border-top: 1px solid rgba(0, 0, 0, .08);
+    margin-top: .75rem;
+    padding-top: .75rem;
+}
+
+.permission-scope-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.permission-scope-title .badge {
+    margin-top: .25rem;
+}
+
+.permission-workflow-identity {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.permission-workflow-row .permission-scope-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.permission-workflow-identity > :not(.permission-scope-name) {
+    flex-shrink: 0;
+}
+
+.permission-workflow-row .permission-scope-title .badge {
+    margin-top: 0;
+}
+
+.permission-workflow-description {
+    margin-top: .2rem;
+    font-size: .7rem;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.permission-scope-caption {
+    display: block;
+    color: var(--bs-secondary-color, #6c757d);
+    font-size: .8rem;
+    font-weight: normal;
+    margin-top: .25rem;
+}
+
+.permission-domain-group {
+    min-width: 0;
+}
+
+.permission-domain-controls {
+    display: grid;
+    grid-template-columns: repeat(4, var(--permission-slot-width));
+    gap: 3px;
+    align-items: center;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.permission-domain-heading {
+    text-align: center;
+    font-size: .875rem;
+    margin-bottom: .25rem;
+}
+
+.permission-slot {
+    min-width: 0;
+    min-height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.permission-slot .permission-control {
+    margin: 0;
+}
+
+.permission-slot .form-check {
+    margin: 0;
+}
+
+.permission-scope-panel .permission-slot .field-label i.fa-fw:first-of-type {
+    margin-right: 0;
+}
+
+.permission-slot .field-label {
+    margin-top: .3rem;
+    margin-left: -5px;
+    zoom: 95%;
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    .permission-global-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

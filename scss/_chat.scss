@@ -236,7 +236,12 @@
 .ui-chat-footer
 {
   form { width: 100%; margin: 0; }
-  .ui-chat-composer-row { margin: 0; }
+  // The modal footer already supplies the outer inset; do not add a nested column gutter.
+  .ui-chat-composer-row
+  {
+    --bs-gutter-x: 0;
+    margin: 0;
+  }
   .ui-chat-composer { margin-top: 0; }
 }
 
@@ -369,7 +374,7 @@
     overflow-y: visible;
   }
 
-  .ui-chat-composer-row
+  .modal-body .ui-chat-composer-row
   {
     position  : sticky;
     z-index   : 2;
