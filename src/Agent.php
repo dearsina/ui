@@ -10,9 +10,13 @@ use InvalidArgumentException;
 /** Shared agent presentation, action styles and responsive conversation/review controls. */
 final class Agent {
 
-	/** Style a native manual-editor action without changing its label, route or lifecycle data. */
+	/** Style the manual-editor action and keep Skip agent icon-only on mobile. */
 	public static function manualButton(array $button): array
 	{
+		if(($button['title'] ?? NULL) === 'Skip agent'){
+			$button['desktop_only'] = true;
+			$button['aria_label'] ??= $button['alt'] ?? $button['title'];
+		}
 		return array_replace($button, [
 			'colour' => 'black',
 			'basic' => true,

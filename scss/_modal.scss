@@ -129,6 +129,11 @@
   border-top: unset;
 }
 
+.modal-tab > .modal-content > .modal-footer,
+.ui-agent-shell:has(.ui-agent-tabs) > .modal-dialog > .modal-content > .modal-footer {
+  padding-block: calc(var(--bs-modal-padding) - var(--bs-modal-footer-gap) * 0.5);
+}
+
 /**
  * Make the header text stand out a little
  */
